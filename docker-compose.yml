@@ -8,7 +8,10 @@ services:
       POSTGRES_PASSWORD: 123
       POSTGRES_DB: barbershop_core_db
     ports:
-      - "5433:5432"
+      # 127.0.0.1 na frente: sem isso o Docker publica a porta em 0.0.0.0 e o
+      # banco fica alcancavel por qualquer maquina da rede -- com a senha acima.
+      # O back-end roda nesta mesma maquina, entao localhost basta para ele.
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_core_data:/var/lib/postgresql/data
 
