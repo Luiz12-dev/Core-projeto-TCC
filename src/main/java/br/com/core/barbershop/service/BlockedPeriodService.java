@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.core.barbershop.domain.BlockedPeriod;
+import br.com.core.barbershop.dto.BlockedPeriodPublicDto;
 import br.com.core.barbershop.dto.BlockedPeriodRequestDto;
 import br.com.core.barbershop.dto.BlockedPeriodResponseDto;
 import br.com.core.barbershop.exception.BusinessRuleException;
@@ -45,6 +46,15 @@ public class BlockedPeriodService {
             .findAllByEndDateTimeAfterOrderByStartDateTimeAsc(LocalDateTime.now())
             .stream()
             .map(this::toResponse)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BlockedPeriodPublicDto> findAllFuturePublic() {
+        return blockedPeriodRepository
+            .findAllByEndDateTimeAfterOrderByStartDateTimeAsc(LocalDateTime.now())
+            .stream()
+            .map(bp -> new BlockedPeriodPublicDto(bp.getStartDateTime(), bp.getEndDateTime()))
             .toList();
     }
 

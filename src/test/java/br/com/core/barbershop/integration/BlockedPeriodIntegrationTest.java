@@ -1,5 +1,7 @@
 package br.com.core.barbershop.integration;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -92,6 +94,33 @@ class BlockedPeriodIntegrationTest {
                 mockMvc.perform(get("/api/blocked-periods"))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.length()").value(1));
+        }
+
+        @Test
+        @DisplayName("Reason should be visible to OWNER only — visitor and CLIENT get just start and end")
+        void shouldExposeReasonOnlyToOwner() throws Exception {
+                BlockedPeriod blocked = blockedPeriodRepository.save(BlockedPeriod.builder()
+                                .startDateTime(LocalDateTime.now().plusDays(10))
+                                .endDateTime(LocalDateTime.now().plusDays(11))
+                                .reason("Consulta médica")
+                                .build());
+
+                // keys() compara o conjunto exato de campos: um campo novo na
+                // resposta publica quebra o teste em vez de vazar calado.
+                mockMvc.perform(get("/api/blocked-periods"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].keys()",
+                                                containsInAnyOrder("startDateTime", "endDateTime")));
+
+                mockMvc.perform(get("/api/blocked-periods").with(user("cliente@email.com").roles("CLIENT")))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].keys()",
+                                                containsInAnyOrder("startDateTime", "endDateTime")));
+
+                mockMvc.perform(get("/api/blocked-periods").with(user("dono@email.com").roles("OWNER")))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$[0].id").value(blocked.getId().toString()))
+                                .andExpect(jsonPath("$[0].reason").value("Consulta médica"));
         }
 
         @Test

@@ -97,7 +97,7 @@ Cada endpoint possui uma política de acesso definida:
 | `/api/business-hours` | `POST` | 🔒 OWNER | Adicionar horário |
 | `/api/business-hours/{id}` | `PUT` | 🔒 OWNER | Atualizar horário |
 | `/api/business-hours/{id}` | `DELETE` | 🔒 OWNER | Desativar horário (soft delete) |
-| `/api/blocked-periods` | `GET` | 🌐 Público | Listar bloqueios futuros |
+| `/api/blocked-periods` | `GET` | 🌐 Público | Listar bloqueios futuros (só início e fim; o motivo aparece apenas para OWNER) |
 | `/api/blocked-periods` | `POST` | 🔒 OWNER | Bloquear período |
 | `/api/blocked-periods/{id}` | `DELETE` | 🔒 OWNER | Remover bloqueio |
 | `/api/appointments/available-slots` | `GET` | 🌐 Público | Consultar horários disponíveis |
@@ -315,7 +315,7 @@ curl "http://localhost:8080/api/appointments/revenue?month=4&year=2026" \
 
   
 
-O projeto conta com **91 testes automatizados** — 29 unitários, 61 de integração
+O projeto conta com **92 testes automatizados** — 29 unitários, 62 de integração
 e o `contextLoads` do contexto Spring. Todos passam com `./mvnw test`, sem
 precisar do Postgres: as suítes rodam no perfil `test`, com H2 em memória e
 Flyway desativado.
@@ -336,7 +336,7 @@ Flyway desativado.
 
   
 
-### Testes de Integração (61 testes) — `@SpringBootTest` + MockMvc + H2
+### Testes de Integração (62 testes) — `@SpringBootTest` + MockMvc + H2
 
   
 
@@ -348,7 +348,7 @@ Flyway desativado.
 
 | `BarberServiceIntegrationTest` | 13 | CRUD (create, list, findById, update, soft delete), RBAC (owner/client/401), duplicata (409), validação (400) |
 
-| `BlockedPeriodIntegrationTest` | 5 | Create, list, delete + RBAC |
+| `BlockedPeriodIntegrationTest` | 6 | Create, list, delete + RBAC; motivo visível só para OWNER |
 
 | `BusinessHoursIntegrationTest` | 4 | Create, list, update + RBAC |
 
